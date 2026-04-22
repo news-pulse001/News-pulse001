@@ -1,0 +1,1768 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>O.L.E NEWS  — Your Daily Source for Breaking News</title>
+    <style>
+        /* ===== CSS RESET & VARIABLES ===== */
+        :root {
+            --primary: #e63946;
+            --primary-dark: #c1121f;
+            --secondary: #457b9d;
+            --dark: #1d3557;
+            --light: #f1faee;
+            --gray-100: #f8f9fa;
+            --gray-200: #e9ecef;
+            --gray-300: #dee2e6;
+            --gray-500: #adb5bd;
+            --gray-700: #495057;
+            --gray-900: #212529;
+            --white: #ffffff;
+            --shadow-sm: 0 1px 3px rgba(0,0,0,0.08);
+            --shadow-md: 0 4px 12px rgba(0,0,0,0.1);
+            --shadow-lg: 0 10px 30px rgba(0,0,0,0.15);
+            --radius: 12px;
+            --radius-sm: 8px;
+            --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --max-width: 1280px;
+            --bg: var(--white);
+            --bg-secondary: var(--gray-100);
+            --text: var(--gray-900);
+            --text-secondary: var(--gray-700);
+            --card-bg: var(--white);
+            --header-bg: var(--white);
+            --border: var(--gray-200);
+        }
+
+        [data-theme="dark"] {
+            --bg: #0d1117;
+            --bg-secondary: #161b22;
+            --text: #e6edf3;
+            --text-secondary: #8b949e;
+            --card-bg: #161b22;
+            --header-bg: #0d1117;
+            --border: #30363d;
+            --gray-100: #161b22;
+            --gray-200: #21262d;
+            --shadow-sm: 0 1px 3px rgba(0,0,0,0.3);
+            --shadow-md: 0 4px 12px rgba(0,0,0,0.4);
+            --shadow-lg: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            transition: background var(--transition), color var(--transition);
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        img {
+            max-width: 100%;
+            display: block;
+        }
+
+        button {
+            cursor: pointer;
+            border: none;
+            background: none;
+            font-family: inherit;
+        }
+
+        /* ===== SCROLLBAR ===== */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: var(--bg-secondary); }
+        ::-webkit-scrollbar-thumb { background: var(--gray-500); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--gray-700); }
+
+        /* ===== BREAKING NEWS TICKER ===== */
+        .ticker {
+            background: var(--primary);
+            color: white;
+            padding: 8px 0;
+            overflow: hidden;
+            position: relative;
+            z-index: 100;
+        }
+
+        .ticker-label {
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            background: var(--primary-dark);
+            padding: 8px 16px;
+            font-weight: 700;
+            font-size: 0.8rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            z-index: 2;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .ticker-label::before {
+            content: '';
+            width: 8px;
+            height: 8px;
+            background: white;
+            border-radius: 50%;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        .ticker-content {
+            display: flex;
+            animation: ticker 30s linear infinite;
+            padding-left: 180px;
+        }
+
+        .ticker-content span {
+            white-space: nowrap;
+            padding: 0 40px;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .ticker-content span::before {
+            content: '•';
+            margin-right: 10px;
+            opacity: 0.7;
+        }
+
+        @keyframes ticker {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+
+        /* ===== HEADER ===== */
+        .header {
+            background: var(--header-bg);
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 99;
+            transition: background var(--transition), border var(--transition);
+        }
+
+        .header-top {
+            max-width: var(--max-width);
+            margin: 0 auto;
+            padding: 12px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 900;
+            color: var(--primary);
+            letter-spacing: -1px;
+        }
+
+        .logo span {
+            color: var(--dark);
+        }
+
+        [data-theme="dark"] .logo span {
+            color: var(--text);
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .search-container {
+            position: relative;
+        }
+
+        .search-input {
+            padding: 10px 16px 10px 40px;
+            border: 2px solid var(--border);
+            border-radius: 50px;
+            font-size: 0.9rem;
+            width: 260px;
+            background: var(--bg-secondary);
+            color: var(--text);
+            transition: all var(--transition);
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            width: 320px;
+            box-shadow: 0 0 0 3px rgba(230, 57, 70, 0.15);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--gray-500);
+            font-size: 0.9rem;
+        }
+
+        .theme-toggle {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            background: var(--bg-secondary);
+            color: var(--text);
+            border: 2px solid var(--border);
+            transition: all var(--transition);
+        }
+
+        .theme-toggle:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .menu-toggle {
+            display: none;
+            width: 42px;
+            height: 42px;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: var(--text);
+        }
+
+        /* ===== NAVIGATION ===== */
+        .nav {
+            max-width: var(--max-width);
+            margin: 0 auto;
+            padding: 0 24px;
+            border-top: 1px solid var(--border);
+        }
+
+        .nav-list {
+            display: flex;
+            list-style: none;
+            gap: 4px;
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+
+        .nav-list::-webkit-scrollbar { display: none; }
+
+        .nav-item {
+            padding: 12px 18px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            cursor: pointer;
+            white-space: nowrap;
+            border-bottom: 3px solid transparent;
+            transition: all var(--transition);
+        }
+
+        .nav-item:hover,
+        .nav-item.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+        }
+
+        /* ===== MAIN LAYOUT ===== */
+        .main {
+            max-width: var(--max-width);
+            margin: 0 auto;
+            padding: 32px 24px;
+        }
+
+        /* ===== HERO / FEATURED ===== */
+        .hero {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 24px;
+            margin-bottom: 48px;
+        }
+
+        .hero-main {
+            position: relative;
+            border-radius: var(--radius);
+            overflow: hidden;
+            cursor: pointer;
+            min-height: 450px;
+        }
+
+        .hero-main img,
+        .hero-side-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.6s ease;
+        }
+
+        .hero-main:hover img {
+            transform: scale(1.05);
+        }
+
+        .hero-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 40px;
+            background: linear-gradient(transparent, rgba(0,0,0,0.85));
+            color: white;
+        }
+
+        .hero-overlay .category-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            background: var(--primary);
+            color: white;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border-radius: 4px;
+            margin-bottom: 12px;
+        }
+
+        .hero-overlay h1 {
+            font-size: 1.8rem;
+            font-weight: 800;
+            line-height: 1.2;
+            margin-bottom: 12px;
+        }
+
+        .hero-overlay p {
+            font-size: 0.95rem;
+            opacity: 0.85;
+            line-height: 1.5;
+        }
+
+        .hero-meta {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-top: 12px;
+            font-size: 0.8rem;
+            opacity: 0.7;
+        }
+
+        .hero-side {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .hero-side-item {
+            position: relative;
+            border-radius: var(--radius);
+            overflow: hidden;
+            cursor: pointer;
+            flex: 1;
+            min-height: 210px;
+        }
+
+        .hero-side-item:hover img {
+            transform: scale(1.05);
+        }
+
+        .hero-side-item .hero-overlay h2 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            line-height: 1.3;
+        }
+
+        .hero-side-item .hero-overlay p {
+            display: none;
+        }
+
+        /* ===== SECTION HEADER ===== */
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 24px;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 800;
+            position: relative;
+            padding-left: 16px;
+        }
+
+        .section-title::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 4px;
+            bottom: 4px;
+            width: 4px;
+            background: var(--primary);
+            border-radius: 2px;
+        }
+
+        .see-all {
+            color: var(--primary);
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: opacity var(--transition);
+        }
+
+        .see-all:hover {
+            opacity: 0.7;
+        }
+
+        /* ===== CONTENT GRID ===== */
+        .content-layout {
+            display: grid;
+            grid-template-columns: 1fr 360px;
+            gap: 40px;
+        }
+
+        .news-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 24px;
+        }
+
+        .news-card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            overflow: hidden;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border);
+            transition: all var(--transition);
+            cursor: pointer;
+        }
+
+        .news-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .news-card-img {
+            width: 100%;
+            height: 200px;
+            overflow: hidden;
+        }
+
+        .news-card-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.6s ease;
+        }
+
+        .news-card:hover .news-card-img img {
+            transform: scale(1.08);
+        }
+
+        .news-card-body {
+            padding: 20px;
+        }
+
+        .news-card .category-badge {
+            display: inline-block;
+            padding: 3px 10px;
+            background: rgba(230, 57, 70, 0.1);
+            color: var(--primary);
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-radius: 4px;
+            margin-bottom: 10px;
+        }
+
+        .news-card h3 {
+            font-size: 1.05rem;
+            font-weight: 700;
+            line-height: 1.4;
+            margin-bottom: 10px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .news-card p {
+            font-size: 0.88rem;
+            color: var(--text-secondary);
+            line-height: 1.5;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            margin-bottom: 16px;
+        }
+
+        .card-meta {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.78rem;
+            color: var(--text-secondary);
+        }
+
+        .card-meta .author {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .card-meta .avatar {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: var(--secondary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 0.7rem;
+            font-weight: 700;
+        }
+
+        /* ===== SIDEBAR ===== */
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 32px;
+        }
+
+        .sidebar-widget {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 24px;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border);
+        }
+
+        .widget-title {
+            font-size: 1.1rem;
+            font-weight: 800;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid var(--border);
+            position: relative;
+        }
+
+        .widget-title::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 40px;
+            height: 2px;
+            background: var(--primary);
+        }
+
+        /* Trending Widget */
+        .trending-item {
+            display: flex;
+            gap: 14px;
+            padding: 14px 0;
+            border-bottom: 1px solid var(--border);
+            cursor: pointer;
+            transition: background var(--transition);
+        }
+
+        .trending-item:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+        .trending-item:first-child {
+            padding-top: 0;
+        }
+
+        .trending-number {
+            font-size: 1.5rem;
+            font-weight: 900;
+            color: var(--primary);
+            line-height: 1;
+            min-width: 28px;
+        }
+
+        .trending-info h4 {
+            font-size: 0.88rem;
+            font-weight: 600;
+            line-height: 1.3;
+            margin-bottom: 4px;
+            transition: color var(--transition);
+        }
+
+        .trending-item:hover .trending-info h4 {
+            color: var(--primary);
+        }
+
+        .trending-info span {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        /* Weather Widget */
+        .weather-widget {
+            text-align: center;
+            padding: 28px 24px;
+            background: linear-gradient(135deg, var(--secondary), var(--dark));
+            color: white;
+        }
+
+        .weather-widget .widget-title {
+            color: white;
+            border-bottom-color: rgba(255,255,255,0.2);
+        }
+
+        .weather-widget .widget-title::after {
+            background: white;
+        }
+
+        .weather-icon {
+            font-size: 3rem;
+            margin-bottom: 8px;
+        }
+
+        .weather-temp {
+            font-size: 2.5rem;
+            font-weight: 800;
+        }
+
+        .weather-desc {
+            font-size: 0.9rem;
+            opacity: 0.85;
+            margin-bottom: 4px;
+        }
+
+        .weather-location {
+            font-size: 0.8rem;
+            opacity: 0.7;
+        }
+
+        /* Newsletter Widget */
+        .newsletter-widget {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+        }
+
+        .newsletter-widget .widget-title {
+            color: white;
+            border-bottom-color: rgba(255,255,255,0.2);
+        }
+
+        .newsletter-widget .widget-title::after {
+            background: white;
+        }
+
+        .newsletter-widget p {
+            font-size: 0.88rem;
+            opacity: 0.9;
+            margin-bottom: 16px;
+            line-height: 1.5;
+        }
+
+        .newsletter-form {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .newsletter-form input {
+            padding: 12px 16px;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-radius: var(--radius-sm);
+            background: rgba(255,255,255,0.15);
+            color: white;
+            font-size: 0.9rem;
+        }
+
+        .newsletter-form input::placeholder {
+            color: rgba(255,255,255,0.6);
+        }
+
+        .newsletter-form input:focus {
+            outline: none;
+            border-color: white;
+            background: rgba(255,255,255,0.25);
+        }
+
+        .newsletter-form button {
+            padding: 12px;
+            background: white;
+            color: var(--primary);
+            font-weight: 700;
+            font-size: 0.9rem;
+            border-radius: var(--radius-sm);
+            transition: all var(--transition);
+        }
+
+        .newsletter-form button:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        /* ===== LOAD MORE ===== */
+        .load-more-container {
+            text-align: center;
+            margin-top: 40px;
+            grid-column: 1 / -1;
+        }
+
+        .load-more-btn {
+            padding: 14px 40px;
+            background: var(--primary);
+            color: white;
+            font-weight: 700;
+            font-size: 0.95rem;
+            border-radius: 50px;
+            transition: all var(--transition);
+            border: 2px solid var(--primary);
+        }
+
+        .load-more-btn:hover {
+            background: transparent;
+            color: var(--primary);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        /* ===== FOOTER ===== */
+        .footer {
+            background: var(--gray-900);
+            color: #ccc;
+            margin-top: 60px;
+        }
+
+        [data-theme="dark"] .footer {
+            background: #010409;
+        }
+
+        .footer-main {
+            max-width: var(--max-width);
+            margin: 0 auto;
+            padding: 48px 24px;
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr;
+            gap: 40px;
+        }
+
+        .footer-brand .logo {
+            margin-bottom: 16px;
+        }
+
+        .footer-brand .logo span {
+            color: white;
+        }
+
+        .footer-brand p {
+            font-size: 0.88rem;
+            line-height: 1.6;
+            opacity: 0.7;
+            margin-bottom: 20px;
+        }
+
+        .social-links {
+            display: flex;
+            gap: 10px;
+        }
+
+        .social-links a {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+            transition: all var(--transition);
+        }
+
+        .social-links a:hover {
+            background: var(--primary);
+            color: white;
+            transform: translateY(-3px);
+        }
+
+        .footer-col h4 {
+            color: white;
+            font-size: 1rem;
+            margin-bottom: 20px;
+            font-weight: 700;
+        }
+
+        .footer-col ul {
+            list-style: none;
+        }
+
+        .footer-col ul li {
+            margin-bottom: 10px;
+        }
+
+        .footer-col ul li a {
+            font-size: 0.88rem;
+            opacity: 0.6;
+            transition: all var(--transition);
+        }
+
+        .footer-col ul li a:hover {
+            opacity: 1;
+            color: var(--primary);
+            padding-left: 4px;
+        }
+
+        .footer-bottom {
+            max-width: var(--max-width);
+            margin: 0 auto;
+            padding: 20px 24px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.82rem;
+            opacity: 0.5;
+        }
+
+        /* ===== MODAL ===== */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.7);
+            z-index: 1000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            backdrop-filter: blur(4px);
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            max-width: 700px;
+            width: 100%;
+            max-height: 85vh;
+            overflow-y: auto;
+            box-shadow: var(--shadow-lg);
+            animation: modalIn 0.3s ease;
+        }
+
+        @keyframes modalIn {
+            from { opacity: 0; transform: scale(0.95) translateY(10px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .modal-img {
+            width: 100%;
+            height: 300px;
+            object-fit: cover;
+        }
+
+        .modal-body {
+            padding: 32px;
+        }
+
+        .modal-body .category-badge {
+            display: inline-block;
+            padding: 3px 10px;
+            background: rgba(230, 57, 70, 0.1);
+            color: var(--primary);
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-radius: 4px;
+            margin-bottom: 12px;
+        }
+
+        .modal-body h2 {
+            font-size: 1.5rem;
+            font-weight: 800;
+            line-height: 1.3;
+            margin-bottom: 16px;
+        }
+
+        .modal-body .meta {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-bottom: 20px;
+        }
+
+        .modal-body .content {
+            font-size: 1rem;
+            line-height: 1.8;
+            color: var(--text-secondary);
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(0,0,0,0.5);
+            color: white;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background var(--transition);
+        }
+
+        .modal-close:hover {
+            background: var(--primary);
+        }
+
+        /* ===== BACK TO TOP ===== */
+        .back-to-top {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: white;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: var(--shadow-md);
+            z-index: 50;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(10px);
+            transition: all var(--transition);
+        }
+
+        .back-to-top.visible {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .back-to-top:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        /* ===== SEARCH RESULTS ===== */
+        .search-results-info {
+            display: none;
+            margin-bottom: 24px;
+            padding: 16px 20px;
+            background: var(--bg-secondary);
+            border-radius: var(--radius-sm);
+            border-left: 4px solid var(--primary);
+        }
+
+        .search-results-info.active {
+            display: block;
+        }
+
+        .search-results-info h3 {
+            font-size: 1rem;
+            font-weight: 700;
+        }
+
+        .search-results-info p {
+            font-size: 0.88rem;
+            color: var(--text-secondary);
+        }
+
+        /* ===== NO RESULTS ===== */
+        .no-results {
+            text-align: center;
+            padding: 60px 20px;
+            display: none;
+        }
+
+        .no-results.active {
+            display: block;
+        }
+
+        .no-results .icon {
+            font-size: 4rem;
+            margin-bottom: 16px;
+        }
+
+        .no-results h3 {
+            font-size: 1.3rem;
+            margin-bottom: 8px;
+        }
+
+        .no-results p {
+            color: var(--text-secondary);
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 1024px) {
+            .content-layout {
+                grid-template-columns: 1fr;
+            }
+            .sidebar {
+                display: grid;
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .footer-main {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .hero {
+                grid-template-columns: 1fr;
+            }
+            .hero-main {
+                min-height: 300px;
+            }
+            .hero-side {
+                flex-direction: row;
+            }
+            .hero-side-item {
+                min-height: 180px;
+            }
+            .news-grid {
+                grid-template-columns: 1fr;
+            }
+            .sidebar {
+                grid-template-columns: 1fr;
+            }
+            .search-input {
+                width: 200px;
+            }
+            .search-input:focus {
+                width: 220px;
+            }
+            .menu-toggle {
+                display: flex;
+            }
+            .nav {
+                display: none;
+            }
+            .nav.open {
+                display: block;
+            }
+            .nav-list {
+                flex-direction: column;
+                padding: 8px 0;
+            }
+            .nav-item {
+                padding: 10px 18px;
+                border-bottom: 1px solid var(--border);
+                border-left: 3px solid transparent;
+            }
+            .nav-item.active,
+            .nav-item:hover {
+                border-bottom-color: var(--border);
+                border-left-color: var(--primary);
+            }
+            .footer-main {
+                grid-template-columns: 1fr;
+            }
+            .footer-bottom {
+                flex-direction: column;
+                gap: 8px;
+                text-align: center;
+            }
+            .modal-img {
+                height: 200px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .hero-overlay h1 {
+                font-size: 1.3rem;
+            }
+            .hero-side {
+                flex-direction: column;
+            }
+            .header-top {
+                padding: 10px 16px;
+            }
+            .main {
+                padding: 20px 16px;
+            }
+            .search-container {
+                display: none;
+            }
+        }
+
+        /* ===== LOADING ANIMATION ===== */
+        .loading-skeleton {
+            background: linear-gradient(90deg, var(--gray-200) 25%, var(--gray-100) 50%, var(--gray-200) 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s infinite;
+            border-radius: var(--radius-sm);
+        }
+
+        @keyframes shimmer {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- BREAKING NEWS TICKER -->
+    <div class="ticker">
+        <div class="ticker-label">🔴 Breaking</div>
+        <div class="ticker-content" id="tickerContent">
+            <span>Global markets surge as tech sector reaches new milestones in 2026</span>
+            <span>UN Climate Summit announces historic agreement on carbon emissions reduction</span>
+            <span>Space agency confirms successful mission to establish lunar research station</span>
+            <span>Revolutionary AI healthcare system receives FDA approval for widespread use</span>
+            <span>International space station welcomes record number of visiting researchers</span>
+            <!-- Duplicate for seamless loop -->
+            <span>Global markets surge as tech sector reaches new milestones in 2026</span>
+            <span>UN Climate Summit announces historic agreement on carbon emissions reduction</span>
+            <span>Space agency confirms successful mission to establish lunar research station</span>
+            <span>Revolutionary AI healthcare system receives FDA approval for widespread use</span>
+            <span>International space station welcomes record number of visiting researchers</span>
+        </div>
+    </div>
+
+    <!-- HEADER -->
+    <header class="header">
+        <div class="header-top">
+            <a href="#" class="logo">News<span>Pulse</span></a>
+            <div class="header-actions">
+                <div class="search-container">
+                    <span class="search-icon">🔍</span>
+                    <input type="text" class="search-input" id="searchInput" placeholder="Search news...">
+                </div>
+                <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode">🌙</button>
+                <button class="menu-toggle" id="menuToggle" aria-label="Toggle menu">☰</button>
+            </div>
+        </div>
+        <nav class="nav" id="mainNav">
+            <ul class="nav-list" id="navList">
+                <li class="nav-item active" data-category="all">🏠 Home</li>
+                <li class="nav-item" data-category="technology">💻 Technology</li>
+                <li class="nav-item" data-category="science">🔬 Science</li>
+                <li class="nav-item" data-category="business">📈 Business</li>
+                <li class="nav-item" data-category="health">🏥 Health</li>
+                <li class="nav-item" data-category="sports">⚽ Sports</li>
+                <li class="nav-item" data-category="entertainment">🎬 Entertainment</li>
+                <li class="nav-item" data-category="world">🌍 World</li>
+            </ul>
+        </nav>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="main">
+
+        <!-- HERO SECTION -->
+        <section class="hero" id="heroSection">
+            <!-- Filled by JavaScript -->
+        </section>
+
+        <!-- SEARCH RESULTS INFO -->
+        <div class="search-results-info" id="searchResultsInfo">
+            <h3>Search Results</h3>
+            <p id="searchResultsText"></p>
+        </div>
+
+        <!-- CONTENT + SIDEBAR -->
+        <div class="content-layout">
+            <div class="content-area">
+                <div class="section-header">
+                    <h2 class="section-title" id="sectionTitle">Latest News</h2>
+                    <a href="#" class="see-all">See All →</a>
+                </div>
+
+                <div class="news-grid" id="newsGrid">
+                    <!-- Filled by JavaScript -->
+                </div>
+
+                <div class="no-results" id="noResults">
+                    <div class="icon">📭</div>
+                    <h3>No articles found</h3>
+                    <p>Try adjusting your search or filter to find what you're looking for.</p>
+                </div>
+
+                <div class="load-more-container">
+                    <button class="load-more-btn" id="loadMoreBtn">Load More Articles</button>
+                </div>
+            </div>
+
+            <!-- SIDEBAR -->
+            <aside class="sidebar">
+                <div class="sidebar-widget">
+                    <h3 class="widget-title">🔥 Trending Now</h3>
+                    <div id="trendingList">
+                        <!-- Filled by JavaScript -->
+                    </div>
+                </div>
+
+                <div class="sidebar-widget weather-widget">
+                    <h3 class="widget-title">🌤 Weather</h3>
+                    <div class="weather-icon">☀️</div>
+                    <div class="weather-temp">24°C</div>
+                    <div class="weather-desc">Partly Cloudy</div>
+                    <div class="weather-location">New York, NY</div>
+                </div>
+
+                <div class="sidebar-widget newsletter-widget">
+                    <h3 class="widget-title">📧 Newsletter</h3>
+                    <p>Stay updated with the latest news delivered straight to your inbox every morning.</p>
+                    <form class="newsletter-form" id="newsletterForm">
+                        <input type="email" placeholder="Enter your email" required>
+                        <button type="submit">Subscribe Now</button>
+                    </form>
+                </div>
+            </aside>
+        </div>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+        <div class="footer-main">
+            <div class="footer-brand">
+                <div class="logo">News<span>Pulse</span></div>
+                <p>Your trusted source for breaking news, in-depth analysis, and comprehensive coverage of events shaping our world.</p>
+                <div class="social-links">
+                    <a href="#" aria-label="Twitter">𝕏</a>
+                    <a href="#" aria-label="Facebook">f</a>
+                    <a href="#" aria-label="Instagram">📷</a>
+                    <a href="#" aria-label="YouTube">▶</a>
+                </div>
+            </div>
+            <div class="footer-col">
+                <h4>Categories</h4>
+                <ul>
+                    <li><a href="#">Technology</a></li>
+                    <li><a href="#">Science</a></li>
+                    <li><a href="#">Business</a></li>
+                    <li><a href="#">Health</a></li>
+                    <li><a href="#">Sports</a></li>
+                    <li><a href="#">Entertainment</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Company</h4>
+                <ul>
+                    <li><a href="#">About Us</a></li>
+                    <li><a href="#">Careers</a></li>
+                    <li><a href="#">Contact</a></li>
+                    <li><a href="#">Advertise</a></li>
+                    <li><a href="#">Press Kit</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Legal</h4>
+                <ul>
+                    <li><a href="#">Privacy Policy</a></li>
+                    <li><a href="#">Terms of Use</a></li>
+                    <li><a href="#">Cookie Policy</a></li>
+                    <li><a href="#">Accessibility</a></li>
+                    <li><a href="#">Sitemap</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <span>&copy; 2026 NewsPulse. All rights reserved.</span>
+            <span>Designed with ❤️ for informed citizens</span>
+        </div>
+    </footer>
+
+    <!-- ARTICLE MODAL -->
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal" id="articleModal">
+            <button class="modal-close" id="modalClose">✕</button>
+            <img class="modal-img" id="modalImg" src="" alt="">
+            <div class="modal-body">
+                <span class="category-badge" id="modalCategory"></span>
+                <h2 id="modalTitle"></h2>
+                <div class="meta">
+                    <span id="modalAuthor"></span>
+                    <span id="modalDate"></span>
+                    <span id="modalReadTime"></span>
+                </div>
+                <div class="content" id="modalContent"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- BACK TO TOP -->
+    <button class="back-to-top" id="backToTop" aria-label="Back to top">↑</button>
+
+    <!-- JAVASCRIPT -->
+    <script>
+        // ===== NEWS DATA =====
+        const newsData = [
+            {
+                id: 1,
+                title: "AI Revolution: New Language Model Surpasses Human Performance on Scientific Reasoning Tests",
+                excerpt: "A groundbreaking artificial intelligence system has achieved unprecedented scores on complex scientific reasoning benchmarks, marking a pivotal moment in AI development and its potential to accelerate research.",
+                content: "In a landmark achievement for artificial intelligence, researchers have unveiled a new language model that has surpassed human performance on a comprehensive suite of scientific reasoning tests. The system, developed through a collaboration between leading tech companies and academic institutions, demonstrates remarkable ability to understand, analyze, and propose solutions to complex scientific problems.\n\nThe model was tested across multiple disciplines including physics, chemistry, biology, and environmental science. It not only answered questions correctly but also provided detailed explanations that were rated as insightful by domain experts.\n\n'This represents a paradigm shift in how we approach scientific discovery,' said Dr. Sarah Chen, lead researcher on the project. 'The AI doesn't just retrieve information — it genuinely reasons about problems in ways that mirror and sometimes exceed expert human thinking.'\n\nThe implications span from accelerating drug discovery to solving complex climate modeling challenges. However, researchers emphasize the need for careful validation and ethical oversight as these systems become more capable.",
+                category: "technology",
+                image: "https://picsum.photos/seed/ai2026/800/500",
+                author: "James Mitchell",
+                date: "April 22, 2026",
+                readTime: "5 min read",
+                featured: true
+            },
+            {
+                id: 2,
+                title: "Global Climate Agreement: 195 Nations Commit to 60% Emissions Cut by 2035",
+                excerpt: "In what's being called the most ambitious climate deal in history, nations worldwide have agreed to unprecedented emissions reduction targets with binding enforcement mechanisms.",
+                content: "The United Nations Climate Summit concluded today with a historic agreement that commits 195 nations to reducing carbon emissions by 60% from 2020 levels by 2035. The deal, dubbed the 'Geneva Accord,' includes binding enforcement mechanisms and a $500 billion annual green transition fund.\n\nKey provisions include a phase-out timeline for coal power, mandatory carbon pricing, and technology transfer agreements to help developing nations leapfrog to clean energy infrastructure.\n\n'This is the moment future generations will look back on as the turning point,' said UN Secretary-General during the closing ceremony. 'We have finally matched the scale of our response to the scale of the challenge.'\n\nEnvironmental groups have cautiously welcomed the agreement while emphasizing that implementation will be the true test of its success.",
+                category: "world",
+                image: "https://picsum.photos/seed/climate26/800/500",
+                author: "Maria Santos",
+                date: "April 21, 2026",
+                readTime: "6 min read",
+                featured: true
+            },
+            {
+                id: 3,
+                title: "Lunar Base Alpha: First Permanent Human Settlement on the Moon Begins Operations",
+                excerpt: "The international space consortium has officially begun operations at the first permanent lunar research facility, housing 12 astronauts on six-month rotations.",
+                content: "Lunar Base Alpha, the first permanent human settlement on the Moon, has officially commenced operations with its inaugural crew of 12 astronauts from six different countries. The facility, located near the lunar south pole, will serve as a research station and testing ground for deep space exploration technologies.\n\nThe base features advanced life support systems, a greenhouse for growing fresh food, and a suite of scientific laboratories. Solar arrays and small nuclear reactors provide continuous power, while ice deposits in nearby craters supply water.\n\n'We are no longer just visiting the Moon — we are living there,' said Commander Yuki Tanaka during the opening ceremony broadcast to billions on Earth. 'This is humanity's first step toward becoming a multi-planetary species.'\n\nThe facility will support research in low-gravity medicine, lunar geology, and serve as a staging point for planned Mars missions in the 2030s.",
+                category: "science",
+                image: "https://picsum.photos/seed/moon2026/800/500",
+                author: "David Park",
+                date: "April 20, 2026",
+                readTime: "4 min read",
+                featured: true
+            },
+            {
+                id: 4,
+                title: "Breakthrough Gene Therapy Cures Inherited Blindness in Clinical Trial",
+                excerpt: "A revolutionary gene therapy treatment has successfully restored vision in 94% of patients with inherited retinal diseases, offering hope to millions worldwide.",
+                content: "A groundbreaking gene therapy treatment has achieved remarkable results in a Phase III clinical trial, restoring functional vision to 94% of patients with inherited retinal degeneration. The treatment, developed by BioVision Therapeutics, uses a modified virus to deliver corrected genes directly to retinal cells.\n\nPatients who had been legally blind for years reported being able to read, navigate independently, and recognize faces after a single treatment. The effects have been sustained for over two years in follow-up studies.\n\n'I saw my granddaughter's face for the first time,' said trial participant Margaret Holmes, 67. 'It's not just vision — it's having my life back.'\n\nThe therapy is expected to receive regulatory approval later this year, with the company working on expanding the treatment to other genetic conditions.",
+                category: "health",
+                image: "https://picsum.photos/seed/gene2026/800/500",
+                author: "Dr. Emily Roberts",
+                date: "April 22, 2026",
+                readTime: "5 min read",
+                featured: false
+            },
+            {
+                id: 5,
+                title: "Stock Markets Hit All-Time Highs as Tech Sector Drives Economic Boom",
+                excerpt: "Global stock indices reach unprecedented levels as technology companies report record earnings, fueled by AI adoption and digital transformation across industries.",
+                content: "Global stock markets surged to all-time highs today as major indices were propelled by extraordinary earnings reports from technology companies. The S&P 500 crossed the 7,000 mark for the first time, while the Nasdaq Composite gained 3.2% in a single trading session.\n\nThe rally was driven by strong quarterly results from major tech firms, which reported accelerating adoption of AI solutions across enterprise and consumer markets. Cloud computing, autonomous systems, and AI-powered services collectively generated over $2 trillion in revenue last quarter.\n\n'We're witnessing the largest productivity transformation since the industrial revolution,' said Goldman Sachs chief economist. 'Companies that integrate AI effectively are seeing margin improvements of 15-25%.'\n\nAnalysts warn that valuations are stretched but note that earnings growth has kept pace with stock price appreciation.",
+                category: "business",
+                image: "https://picsum.photos/seed/stocks26/800/500",
+                author: "Robert Chen",
+                date: "April 22, 2026",
+                readTime: "4 min read",
+                featured: false
+            },
+            {
+                id: 6,
+                title: "Champions League Final: Underdog Team Makes Historic Run to Title",
+                excerpt: "In one of the greatest fairy-tale stories in football history, a team from a small European city has reached the Champions League final for the first time.",
+                content: "Football fans around the world are captivated by the remarkable journey of FC Midtjylland, who have reached the Champions League final after defeating three European giants in the knockout stages. The Danish club, with a fraction of the budget of their opponents, has captured hearts with their innovative tactics and team spirit.\n\nTheir run to the final includes a stunning comeback against Bayern Munich, where they overturned a 3-0 first-leg deficit to win 4-3 on aggregate. The semifinal victory over Real Madrid was equally dramatic, decided by a last-minute penalty.\n\n'This isn't just our story — it's the story of every small club that dreams big,' said manager Lars Eriksson. 'We're proving that heart, intelligence, and teamwork can overcome any financial gap.'\n\nThe final, scheduled for May 24 in Istanbul, is expected to be one of the most-watched sporting events of the decade.",
+                category: "sports",
+                image: "https://picsum.photos/seed/football26/800/500",
+                author: "Alex Thompson",
+                date: "April 21, 2026",
+                readTime: "5 min read",
+                featured: false
+            },
+            {
+                id: 7,
+                title: "Quantum Computer Achieves 'Quantum Advantage' in Drug Discovery Pipeline",
+                excerpt: "A 10,000-qubit quantum computer has successfully simulated molecular interactions for a new cancer drug candidate, reducing development time from years to months.",
+                content: "Researchers at QuantumPharm Labs have achieved what many consider the first truly practical application of quantum computing: the design of a novel cancer drug candidate through quantum molecular simulation. The company's 10,000-qubit quantum computer accurately modeled complex protein-drug interactions that would have taken classical supercomputers centuries to calculate.\n\nThe drug candidate, designated QP-2026, targets a previously 'undruggable' cancer pathway and has shown promising results in initial lab tests. If successful in clinical trials, it could represent a new class of cancer treatments.\n\n'This is the moment quantum computing transitions from laboratory curiosity to world-changing technology,' said CEO Dr. Amanda Foster. 'We've compressed a five-year drug discovery process into six months.'\n\nThe achievement has triggered a wave of investment in quantum computing startups, with the sector seeing $15 billion in funding this quarter alone.",
+                category: "technology",
+                image: "https://picsum.photos/seed/quantum26/800/500",
+                author: "Lisa Wang",
+                date: "April 20, 2026",
+                readTime: "6 min read",
+                featured: false
+            },
+            {
+                id: 8,
+                title: "Ocean Cleanup Project Removes 1 Million Tons of Plastic from Pacific Garbage Patch",
+                excerpt: "An ambitious ocean cleanup initiative has reached a major milestone, extracting over one million tons of plastic waste from the Great Pacific Garbage Patch.",
+                content: "The Ocean Cleanup Foundation has announced it has removed over one million metric tons of plastic from the Great Pacific Garbage Patch, marking a significant milestone in the fight against ocean pollution. The achievement comes after five years of deploying an ever-evolving fleet of autonomous cleanup systems.\n\nThe organization's latest generation of cleanup vessels use AI-powered navigation and solar-electric propulsion to efficiently collect plastic debris while minimizing impact on marine life. Collected plastic is processed onboard and converted into raw materials for recycling.\n\n'We've proven that large-scale ocean cleanup is not just possible but economically viable,' said founder Boyan Slat. 'The recycled materials generated by our operations now cover 80% of our operational costs.'\n\nMarine biologists have documented a 35% increase in fish populations in cleaned areas, suggesting that ocean ecosystems can recover faster than previously thought once plastic pollution is removed.",
+                category: "science",
+                image: "https://picsum.photos/seed/ocean2026/800/500",
+                author: "Sarah Green",
+                date: "April 19, 2026",
+                readTime: "4 min read",
+                featured: false
+            },
+            {
+                id: 9,
+                title: "Streaming Wars Intensify as Major Studios Launch Interactive Entertainment Platforms",
+                excerpt: "Hollywood's biggest studios are pivoting to interactive storytelling platforms, blending gaming and cinema into entirely new entertainment experiences.",
+                content: "The entertainment landscape is undergoing a radical transformation as major studios launch interactive platforms that blur the line between films and video games. Warner Bros., Disney, and Netflix have each announced new services that allow viewers to influence story outcomes in real-time.\n\nDisney's 'Choose Your Adventure Universe' launches next month with five interactive titles, including a Marvel superhero story and a Star Wars mystery. Viewers make choices through their smart TVs, phones, or VR headsets, with AI-generated content adapting the narrative to their decisions.\n\n'The future of entertainment is participatory,' said Disney's head of streaming. 'Audiences don't just want to watch stories — they want to live them.'\n\nThe shift has prompted significant restructuring across Hollywood, with studios hiring thousands of game developers and interactive writers. Industry analysts predict the interactive entertainment market will reach $200 billion by 2028.",
+                category: "entertainment",
+                image: "https://picsum.photos/seed/stream26/800/500",
+                author: "Chris Anderson",
+                date: "April 22, 2026",
+                readTime: "5 min read",
+                featured: false
+            },
+            {
+                id: 10,
+                title: "Universal Basic Income Trial Shows 40% Reduction in Poverty Across Test Cities",
+                excerpt: "A landmark three-year UBI trial across 15 cities demonstrates significant reductions in poverty, improved health outcomes, and increased entrepreneurial activity.",
+                content: "Results from the largest universal basic income trial ever conducted have been released, showing dramatic improvements across multiple socioeconomic indicators. The three-year study, which provided $1,500 monthly payments to 50,000 residents across 15 cities, found a 40% reduction in poverty rates among participants.\n\nBeyond poverty reduction, the trial showed a 25% decrease in hospital visits, a 30% increase in small business formation, and significant improvements in mental health outcomes. Employment rates remained stable, contradicting critics' claims that UBI would discourage work.\n\n'The data is unequivocal,' said lead researcher Dr. Patricia Williams. 'When people have financial security, they make better decisions about their health, education, and careers. They take calculated risks that benefit the broader economy.'\n\nSeveral governments have already announced plans to implement permanent UBI programs based on the trial results, potentially transforming social welfare systems worldwide.",
+                category: "business",
+                image: "https://picsum.photos/seed/ubi2026/800/500",
+                author: "Michael Torres",
+                date: "April 21, 2026",
+                readTime: "7 min read",
+                featured: false
+            },
+            {
+                id: 11,
+                title: "New Study Reveals Mediterranean Diet Extends Lifespan by Average of 7 Years",
+                excerpt: "A comprehensive 20-year study involving 500,000 participants provides the strongest evidence yet that dietary choices significantly impact longevity.",
+                content: "The most comprehensive study on diet and longevity ever conducted has found that adhering to a Mediterranean diet can extend average lifespan by 7 years. The 20-year research project, involving 500,000 participants across 12 countries, tracked dietary habits, health outcomes, and genetic factors.\n\nThe study found that the combination of olive oil, fish, whole grains, nuts, and fresh vegetables created synergistic health benefits that went beyond individual nutrients. Participants who strictly followed the diet had 45% lower rates of cardiovascular disease and 35% lower rates of cognitive decline.\n\n'What's remarkable is that it's never too late to benefit,' said lead nutritionist Dr. Elena Rossi. 'Even participants who adopted the diet after age 60 showed significant improvements in health markers within two years.'\n\nThe findings have prompted health organizations worldwide to update their dietary guidelines and insurance companies to consider offering premium discounts for healthy eating.",
+                category: "health",
+                image: "https://picsum.photos/seed/diet2026/800/500",
+                author: "Dr. Anna Moretti",
+                date: "April 20, 2026",
+                readTime: "5 min read",
+                featured: false
+            },
+            {
+                id: 12,
+                title: "Olympic Committee Announces Esports as Official Medal Sport for 2032 Games",
+                excerpt: "The International Olympic Committee has officially recognized competitive gaming as a medal sport, marking a historic convergence of traditional and digital athletics.",
+                content: "In a landmark decision that reflects the evolving landscape of competitive sports, the International Olympic Committee has officially added esports as a medal event for the 2032 Brisbane Olympics. The announcement comes after years of debate and successful demonstration events at previous Games.\n\nFive game titles will debut as Olympic sports, selected based on global participation, organized governance structures, and alignment with Olympic values. The games span multiple genres including strategy, racing, and team-based competition.\n\n'Esports athletes train with the same dedication, discipline, and teamwork as traditional athletes,' said IOC President. 'It's time we recognized that excellence in competition transcends the medium.'\n\nThe decision has been met with enthusiasm from the gaming community and has triggered massive investment in esports infrastructure worldwide. Countries are already establishing national training centers and Olympic esports programs.",
+                category: "sports",
+                image: "https://picsum.photos/seed/esports26/800/500",
+                author: "Kevin Liu",
+                date: "April 19, 2026",
+                readTime: "4 min read",
+                featured: false
+            }
+        ];
+
+        // ===== STATE =====
+        let currentCategory = 'all';
+        let searchQuery = '';
+        let displayedCount = 0;
+        const ITEMS_PER_PAGE = 8;
+        let filteredNews = [...newsData];
+
+        // ===== DOM ELEMENTS =====
+        const heroSection = document.getElementById('heroSection');
+        const newsGrid = document.getElementById('newsGrid');
+        const trendingList = document.getElementById('trendingList');
+        const searchInput = document.getElementById('searchInput');
+        const searchResultsInfo = document.getElementById('searchResultsInfo');
+        const searchResultsText = document.getElementById('searchResultsText');
+        const noResults = document.getElementById('noResults');
+        const loadMoreBtn = document.getElementById('loadMoreBtn');
+        const sectionTitle = document.getElementById('sectionTitle');
+        const themeToggle = document.getElementById('themeToggle');
+        const menuToggle = document.getElementById('menuToggle');
+        const mainNav = document.getElementById('mainNav');
+        const navItems = document.querySelectorAll('.nav-item');
+        const modalOverlay = document.getElementById('modalOverlay');
+        const modalClose = document.getElementById('modalClose');
+        const backToTop = document.getElementById('backToTop');
+        const newsletterForm = document.getElementById('newsletterForm');
+
+        // ===== INITIALIZE =====
+        function init() {
+            renderHero();
+            renderTrending();
+            filterAndRender();
+            setupEventListeners();
+            loadTheme();
+        }
+
+        // ===== RENDER HERO =====
+        function renderHero() {
+            const featured = newsData.filter(n => n.featured);
+            const main = featured[0];
+            const side = featured.slice(1, 3);
+
+            heroSection.innerHTML = `
+                <div class="hero-main" onclick="openModal(${main.id})">
+                    <img src="${main.image}" alt="${main.title}" loading="eager">
+                    <div class="hero-overlay">
+                        <span class="category-badge">${main.category}</span>
+                        <h1>${main.title}</h1>
+                        <p>${main.excerpt}</p>
+                        <div class="hero-meta">
+                            <span>By ${main.author}</span>
+                            <span>•</span>
+                            <span>${main.date}</span>
+                            <span>•</span>
+                            <span>${main.readTime}</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="hero-side">
+                    ${side.map(item => `
+                        <div class="hero-side-item" onclick="openModal(${item.id})">
+                            <img src="${item.image}" alt="${item.title}" loading="eager">
+                            <div class="hero-overlay">
+                                <span class="category-badge">${item.category}</span>
+                                <h2>${item.title}</h2>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        // ===== RENDER TRENDING =====
+        function renderTrending() {
+            const trending = [...newsData].sort(() => Math.random() - 0.5).slice(0, 5);
+            trendingList.innerHTML = trending.map((item, i) => `
+                <div class="trending-item" onclick="openModal(${item.id})">
+                    <span class="trending-number">${String(i + 1).padStart(2, '0')}</span>
+                    <div class="trending-info">
+                        <h4>${item.title}</h4>
+                        <span>${item.date} • ${item.readTime}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // ===== FILTER AND RENDER NEWS =====
+        function filterAndRender() {
+            filteredNews = newsData.filter(item => {
+                const matchCategory = currentCategory === 'all' || item.category === currentCategory;
+                const matchSearch = searchQuery === '' || 
+                    item.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                    item.excerpt.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                    item.category.toLowerCase().includes(searchQuery.toLowerCase());
+                return matchCategory && matchSearch;
+            });
+
+            displayedCount = 0;
+            newsGrid.innerHTML = '';
+            loadMoreBtn.style.display = 'block';
+
+            if (searchQuery) {
+                searchResultsInfo.classList.add('active');
+                searchResultsText.textContent = `Found ${filteredNews.length} result${filteredNews.length !== 1 ? 's' : ''} for "${searchQuery}"`;
+            } else {
+                searchResultsInfo.classList.remove('active');
+            }
+
+            if (filteredNews.length === 0) {
+                noResults.classList.add('active');
+                loadMoreBtn.style.display = 'none';
+            } else {
+                noResults.classList.remove('active');
+                loadMoreItems();
+            }
+        }
+
+        // ===== LOAD MORE ITEMS =====
+        function loadMoreItems() {
+            const start = displayedCount;
+            const end = Math.min(start + ITEMS_PER_PAGE, filteredNews.length);
+            
+            for (let i = start; i < end; i++) {
+                const item = filteredNews[i];
+                const card = document.createElement('div');
+                card.className = 'news-card';
+                card.innerHTML = `
+                    <div class="news-card-img">
+                        <img src="${item.image}" alt="${item.title}" loading="lazy">
+                    </div>
+                    <div class="news-card-body">
+                        <span class="category-badge">${item.category}</span>
+                        <h3>${item.title}</h3>
+                        <p>${item.excerpt}</p>
+                        <div class="card-meta">
+                            <div class="author">
+                                <div class="avatar">${item.author.split(' ').map(n => n[0]).join('')}</div>
+                                <span>${item.author}</span>
+                            </div>
+                            <span>${item.date}</span>
+                        </div>
+                    </div>
+                `;
+                card.addEventListener('click', () => openModal(item.id));
+                card.style.opacity = '0';
+                card.style.transform = 'translateY(20px)';
+                newsGrid.appendChild(card);
+
+                // Animate in
+                requestAnimationFrame(() => {
+                    setTimeout(() => {
+                        card.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+                        card.style.opacity = '1';
+                        card.style.transform = 'translateY(0)';
+                    }, (i - start) * 100);
+                });
+            }
+
+            displayedCount = end;
+
+            if (displayedCount >= filteredNews.length) {
+                loadMoreBtn.style.display = 'none';
+            }
+        }
+
+        // ===== OPEN MODAL =====
+        function openModal(id) {
+            const item = newsData.find(n => n.id === id);
+            if (!item) return;
+
+            document.getElementById('modalImg').src = item.image;
+            document.getElementById('modalImg').alt = item.title;
+            document.getElementById('modalCategory').textContent = item.category;
+            document.getElementById('modalTitle').textContent = item.title;
+            document.getElementById('modalAuthor').textContent = `By ${item.author}`;
+            document.getElementById('modalDate').textContent = item.date;
+            document.getElementById('modalReadTime').textContent = item.readTime;
+            document.getElementById('modalContent').innerHTML = item.content.split('\n\n').map(p => `<p style="margin-bottom: 16px;">${p}</p>`).join('');
+
+            modalOverlay.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        // ===== CLOSE MODAL =====
+        function closeModal() {
+            modalOverlay.classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        // ===== THEME =====
+        function loadTheme() {
+            const saved = localStorage.getItem('theme');
+            if (saved === 'dark') {
+                document.documentElement.setAttribute('data-theme', 'dark');
+                themeToggle.textContent = '☀️';
+            }
+        }
+
+        function toggleTheme() {
+            const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+            if (isDark) {
+                document.documentElement.removeAttribute('data-theme');
+                themeToggle.textContent = '🌙';
+                localStorage.setItem('theme', 'light');
+            } else {
+                document.documentElement.setAttribute('data-theme', 'dark');
+                themeToggle.textContent = '☀️';
+                localStorage.setItem('theme', 'dark');
+            }
+        }
+
+        // ===== EVENT LISTENERS =====
+        function setupEventListeners() {
+            // Category nav
+            navItems.forEach(item => {
+                item.addEventListener('click', () => {
+                    navItems.forEach(n => n.classList.remove('active'));
+                    item.classList.add('active');
+                    currentCategory = item.dataset.category;
+                    sectionTitle.textContent = currentCategory === 'all' ? 'Latest News' : 
+                        currentCategory.charAt(0).toUpperCase() + currentCategory.slice(1) + ' News';
+                    filterAndRender();
+                    mainNav.classList.remove('open');
+                });
+            });
+
+            // Search
+            let searchTimeout;
+            searchInput.addEventListener('input', (e) => {
+                clearTimeout(searchTimeout);
+                searchTimeout = setTimeout(() => {
+                    searchQuery = e.target.value.trim();
+                    filterAndRender();
+                }, 300);
+            });
+
+            // Theme toggle
+            themeToggle.addEventListener('click', toggleTheme);
+
+            // Mobile menu
+            menuToggle.addEventListener('click', () => {
+                mainNav.classList.toggle('open');
+                menuToggle.textContent = mainNav.classList.contains('open') ? '✕' : '☰';
+            });
+
+            // Load more
+            loadMoreBtn.addEventListener('click', loadMoreItems);
+
+            // Modal close
+            modalClose.addEventListener('click', closeModal);
+            modalOverlay.addEventListener('click', (e) => {
+                if (e.target === modalOverlay) closeModal();
+            });
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') closeModal();
+            });
+
+            // Back to top
+            window.addEventListener('scroll', () => {
+                if (window.scrollY > 500) {
+                    backToTop.classList.add('visible');
+                } else {
+                    backToTop.classList.remove('visible');
+                }
+            });
+            backToTop.addEventListener('click', () => {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+
+            // Newsletter
+            newsletterForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const input = newsletterForm.querySelector('input');
+                const email = input.value;
+                if (email) {
+                    const btn = newsletterForm.querySelector('button');
+                    btn.textContent = '✓ Subscribed!';
+                    btn.style.background = '#2ecc71';
+                    btn.style.color = 'white';
+                    input.value = '';
+                    setTimeout(() => {
+                        btn.textContent = 'Subscribe Now';
+                        btn.style.background = 'white';
+                        btn.style.color = 'var(--primary)';
+                    }, 3000);
+                }
+            });
+        }
+
+        // ===== START =====
+        init();
+    </script>
+</body>
+</html>
